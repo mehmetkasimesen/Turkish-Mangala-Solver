@@ -1,2 +1,36 @@
-# Turkish-Mangala-Solver
-Complete mathematical solver for Traditional Turkish Mangala (C++17 Lazy SMP)
+# Turkish Mangala Solver (Türk Mangalası Tam Çözücü)
+
+**Author / Geliştirici:** Mehmet Kasım Esen  
+**Language:** C++17 (Multi-threaded Lazy SMP Solver)
+
+## Overview / Genel Bakış
+This project provides a complete mathematical proof (weak solution) and full opening book evaluation for **Traditional Turkish Mangala** (48 stones, 6+6 pits, official Turkish Mangala Federation rules) using a high-performance multi-threaded C++ solver.
+
+## Complete Opening Table (48 Stones / Official Rules)
+Solved on an **AMD Ryzen 5 3600X (6 Cores / 12 Threads)** at **40.8 Million nodes/sec** (51,221,052,875 nodes in 1254.5 seconds):
+
+| Opening Pit (Left to Right) | Exact Score (P1 - P2) | Final Treasures | Game-Theoretic Outcome |
+| :---: | :---: | :---: | :--- |
+| **Pit 1** | **-8** | 20 - 28 | 2nd Player Wins |
+| **Pit 2** | **-8** | 20 - 28 | 2nd Player Wins |
+| **Pit 3** *(Most common human opening)* | **-8** | 20 - 28 | 2nd Player Wins |
+| **Pit 4** | **-2** | 23 - 25 | 2nd Player Wins |
+| **Pit 5** *(Only drawing move)* | **+0** | **24 - 24** | **DRAW (Optimal Opening)** |
+| **Pit 6** *(Adjacent to treasure)* | **-2** | 23 - 25 | 2nd Player Wins |
+
+## Variant Summary
+* **2-Stone Variant (24 Stones):** 1st Player Wins (+2 / 13-11) — Optimal: Pit 6 (0.7s)
+* **3-Stone Variant (36 Stones):** 1st Player Wins (+2 / 19-17) — Optimal: Pit 5 (19.8s)
+* **Official 4-Stone Turkish Mangala (48 Stones):** **Draw (+0 / 24-24)** — Only valid opening: **Pit 5** (1254.5s)
+
+## Compilation & Usage
+```bash
+g++ -O3 -march=native -std=c++17 -pthread -static mangala.cpp -o mangala.exe
+./mangala.exe 8 4 12
+```
+---
+*Developed and solved by **Mehmet Kasım Esen**.*
+
+## Execution Proof
+![Solver Results](results.png)
+
