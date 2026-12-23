@@ -19,15 +19,24 @@ Solved on an **AMD Ryzen 5 3600X (6 Cores / 12 Threads)** at **40.8 Million node
 | **Pit 6** *(Adjacent to treasure)* | **-2** | 23 - 25 | 2nd Player Wins |
 
 ## Variant Summary
-* **2-Stone Variant (24 Stones):** 1st Player Wins (+2 / 13-11) — Optimal: Pit 6 (0.7s)
+* **2-Stone Variant (24 Stones):** 1st Player Wins (+2 / 13-11) — Optimal: Pit 3 & Pit 6 (0.7s)
 * **3-Stone Variant (36 Stones):** 1st Player Wins (+2 / 19-17) — Optimal: Pit 5 (19.8s)
 * **Official 4-Stone Turkish Mangala (48 Stones):** **Draw (+0 / 24-24)** — Only valid opening: **Pit 5** (1254.5s)
 
-## Compilation & Usage
+## Download & Usage / İndirme ve Kullanım
+
+### Option 1: Ready-to-Run Windows Executable (No Coding Required)
+1. Go to the **[Releases](https://github.com/mehmetkasimesen/Turkish-Mangala-Solver/releases)** section and download `mangala.exe` (**v1.1**).
+2. Double-click `mangala.exe` to launch the **Interactive Mode**.
+3. Press **Enter** 3 times to run with default settings (`8 GB RAM`, `4 stones/pit`, `12 threads`), or enter custom values for your hardware.
+
+### Option 2: Compile from Source (CLI Mode)
 ```bash
 g++ -O3 -march=native -std=c++17 -pthread -static mangala.cpp -o mangala.exe
 ./mangala.exe 8 4 12
 ```
+*Parameters:* `[TT_Size_GB] [Stones_Per_Pit] [Thread_Count]`
+
 ---
 *Developed and solved by **Mehmet Kasım Esen**.*
 
