@@ -20,7 +20,7 @@ Solved on an **AMD Ryzen 5 3600X (6 Cores / 12 Threads)** at **40.8 Million node
 
 ## Variant Summary
 * **2-Stone Variant (24 Stones):** 1st Player Wins (+2 / 13-11) — Optimal: Pit 3 & Pit 6 (0.7s)
-* **3-Stone Variant (36 Stones):** 1st Player Wins (+2 / 19-17) — Optimal: Pit 5 (19.8s)
+* **3-Stone Variant (36 Stones):** 1st Player Wins (+2 / 19-17) — Optimal: Pit 1 & Pit 5 (19.8s)
 * **Official 4-Stone Turkish Mangala (48 Stones):** **Draw (+0 / 24-24)** — Only valid opening: **Pit 5** (1254.5s)
 
 ## Download & Usage / İndirme ve Kullanım
