@@ -1,4 +1,5 @@
 # Turkish Mangala Solver (Türk Mangalası Tam Çözücü)
+[![DOI](https://zenodo.org)](https://doi.org)
 
 **Author / Geliştirici:** Mehmet Kasım Esen  
 **Language:** C++17 (Multi-threaded Lazy SMP Solver)
