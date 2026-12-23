@@ -1,7 +1,8 @@
 // mangala.cpp - Türk Mangalası çözücü (Lazy SMP, tüm açılışlar)
 // Gelistirici: Mehmet Kasim Esen
 // Derleme : g++ -O3 -std=c++17 -pthread mangala.cpp -o mangala
-// Kullanım: ./mangala [TT_GB=8] [kuyu_basina_tas=4] [thread=12]
+// Kullanım: ./mangala                  (etkileşimli)
+//           ./mangala [TT_GB] [kuyu_basina_tas] [thread]
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -174,11 +175,17 @@ static void initTable(double gb) {
 // ---------------- Arama ----------------
 static std::atomic<bool> stopSearch{false};
 static std::atomic<uint64_t> totalNodes{0};
-static const auto startTime = std::chrono::steady_clock::now();
+static auto startTime = std::chrono::steady_clock::now();
 
 static double elapsed() {
     return std::chrono::duration<double>(std::chrono::steady_clock::now() - startTime).count();
 }
+
+static double mnps() {            // ortalama hiz: milyon dugum / saniye
+    double t = elapsed();
+    return t > 0 ? totalNodes.load() / 1e6 / t : 0.0;
+}
+static double lastReport = 0;     // yalnizca 0 numarali thread kullanir
 
 struct Worker { int id; uint64_t nodes; };
 constexpr uint64_t FLUSH = 1ULL << 20;
@@ -211,10 +218,12 @@ static inline int evaluate(Worker& w, const Move& m, int alpha, int beta, int pl
 static int search(Worker& w, const Pos& s, int alpha, int beta, int ply) {
     if (stopSearch.load(std::memory_order_relaxed)) return 0;
     if ((++w.nodes & (FLUSH - 1)) == 0) {
-        uint64_t t = totalNodes.fetch_add(FLUSH, std::memory_order_relaxed) + FLUSH;
-        if (w.id == 0 && (w.nodes & ((1ULL << 25) - 1)) == 0)
-            std::fprintf(stderr, "  %.1f milyar dugum, %.0f sn, %.1f M/sn\n",
-                         t / 1e9, elapsed(), t / 1e6 / elapsed());
+        totalNodes.fetch_add(FLUSH, std::memory_order_relaxed);
+        if (w.id == 0 && elapsed() - lastReport >= 5.0) {   // 5 saniyede bir
+            lastReport = elapsed();
+            std::fprintf(stderr, "  %.2f milyar dugum, %.0f sn, hiz: %.1f M dugum/sn\n",
+                         totalNodes.load() / 1e9, lastReport, mnps());
+        }
     }
 
     int rest = 0;
@@ -282,7 +291,8 @@ static int solve(const Pos& s, int threads) {
         int beta = std::max(g, lo + 1);
         g = parallelSearch(s, beta - 1, beta, threads);
         if (g < beta) hi = g; else lo = g;
-        std::fprintf(stderr, "  aralik: [%d, %d]  (%.1f sn)\n", lo, hi, elapsed());
+        std::fprintf(stderr, "  aralik: [%d, %d]  (%.1f sn, %.1f M dugum/sn)\n",
+                     lo, hi, elapsed(), mnps());
     }
     return lo;
 }
@@ -292,13 +302,67 @@ static const char* outcome(int score) {
 }
 
 // ---------------- Ana program ----------------
+// Bir satır okuyup [minv, maxv] aralığında sayı döndürür; boş Enter = varsayılan
+static double askValue(const char* label, double def, double minv, double maxv,
+                       bool integer) {
+    char line[128];
+    for (;;) {
+        std::printf("%s [%g]: ", label, def);
+        std::fflush(stdout);
+        if (!std::fgets(line, sizeof line, stdin)) return def;
+
+        // Satır tampona sığmadıysa kalanını at
+        bool full = false;
+        const char* q = line;
+        while (*q && *q != '\n') ++q;
+        if (*q != '\n') {
+            int c;
+            while ((c = std::getchar()) != '\n' && c != EOF) full = true;
+        }
+
+        const char* p = line;
+        while (*p == ' ' || *p == '\t' || *p == '\r') ++p;
+        if (!full && (*p == '\n' || *p == '\0')) return def;
+
+        char* end = nullptr;
+        double v = std::strtod(p, &end);
+        bool ok = !full && end != p;
+        while (*end == ' ' || *end == '\t' || *end == '\r' || *end == '\n') ++end;
+        ok = ok && *end == '\0' && v >= minv && v <= maxv;
+        if (ok && integer) ok = (v == static_cast<int>(v));
+        if (ok) return v;
+
+        std::printf("Gecersiz deger. Aralik: %g - %g\n", minv, maxv);
+    }
+}
+
+static void waitForEnter() {
+    std::printf("\nCikmak icin Enter'a basin...");
+    std::fflush(stdout);
+    int c;
+    while ((c = std::getchar()) != '\n' && c != EOF) {}
+}
+
 int main(int argc, char** argv) {
     setvbuf(stdout, nullptr, _IOLBF, 1 << 12);
     std::printf("Gelistirici: Mehmet Kasim Esen\n\n");
 
-    double gb   = argc > 1 ? std::atof(argv[1]) : 8.0;
-    int stones  = argc > 2 ? std::atoi(argv[2]) : 4;
-    int threads = argc > 3 ? std::atoi(argv[3]) : 12;
+    const bool interactive = (argc == 1);
+    double gb   = 8.0;
+    int stones  = 4;
+    int threads = 12;
+
+    if (interactive) {
+        gb      = askValue("TT boyutu (GB)", gb, 0.001, 1024, false);
+        stones  = (int)askValue("Kuyu basina tas (1-4)", stones, 1, 4, true);
+        threads = (int)askValue("Thread sayisi (1-128)", threads, 1, 128, true);
+        std::printf("\n");
+    } else {
+        gb = std::atof(argv[1]);
+        if (argc > 2) stones  = std::atoi(argv[2]);
+        if (argc > 3) threads = std::atoi(argv[3]);
+    }
+
     if (gb <= 0 || stones < 1 || stones > 4 || threads < 1 || threads > 128) {
         std::fprintf(stderr, "Kullanim: %s [GB>0] [tas 1..4] [thread 1..128]\n", argv[0]);
         std::printf("\nGelistirici: Mehmet Kasim Esen\n");
@@ -309,6 +373,8 @@ int main(int argc, char** argv) {
         for (int c = 0; c < 49; ++c) Z[i][c] = mix(uint64_t(i) * 49 + c);
     initTable(gb);
     std::printf("Thread: %d\n\n", threads);
+    std::fflush(stdout);
+    startTime = std::chrono::steady_clock::now();   // soru ve bellek suresi sayilmaz
 
     Pos root;
     for (auto& c : root.p) c = (uint8_t)stones;
@@ -325,6 +391,7 @@ int main(int argc, char** argv) {
         scores[pit] = v;
         best = std::max(best, v);
         std::printf("%d. kuyu bitti: %+d\n", pit + 1, v);
+        std::fflush(stdout);
     }
 
     std::printf("\n=== TUM ACILISLARIN KESIN SKORLARI ===\n");
@@ -335,8 +402,12 @@ int main(int argc, char** argv) {
                     pit + 1, v, (total + v) / 2, (total - v) / 2,
                     outcome(v), v == best ? "  <-- en iyi" : "");
     }
-    std::printf("\nDugum: %llu, sure: %.1f sn\n",
-                (unsigned long long)totalNodes.load(), elapsed());
+    std::printf("\nDugum: %llu, sure: %.1f sn, ortalama hiz: %.1f M dugum/sn\n",
+                (unsigned long long)totalNodes.load(), elapsed(), mnps());
     std::printf("\nGelistirici: Mehmet Kasim Esen\n");
+    std::fflush(stdout);
     delete[] table;
+
+    if (interactive) waitForEnter();
+    return 0;
 }
