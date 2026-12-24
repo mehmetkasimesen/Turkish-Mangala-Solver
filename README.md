@@ -1,5 +1,8 @@
 # Turkish Mangala Solver (Türk Mangalası Tam Çözücü)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25576070.svg)](https://doi.org/10.5281/zenodo.25576070)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25576070.svg)](https://doi.org/10.5281/zenodo.25576070) ![C++](https://img.shields.io/badge/C%2B%2B-00599C?logo=cplusplus&logoColor=white)
+![Oyun](https://img.shields.io/badge/Oyun-T%C3%BCrk%20Mangalas%C4%B1-8B4513) ![Lisans](https://img.shields.io/github/license/mehmetkasimesen/Turkish-Mangala-Solver)
+![Son commit](https://img.shields.io/github/last-commit/mehmetkasimesen/Turkish-Mangala-Solver) ![Kod boyutu](https://img.shields.io/github/languages/code-size/mehmetkasimesen/Turkish-Mangala-Solver)
+![Yıldız](https://img.shields.io/github/stars/mehmetkasimesen/Turkish-Mangala-Solver?style=social)
 
 **Author / Geliştirici:** Mehmet Kasım Esen  
 **Language:** C++17 (Multi-threaded Lazy SMP Solver)
